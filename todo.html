@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Quest - Pro Level Edition</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #080c15;
+      --card: #121929;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.3);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --input-bg: rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --accent: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.2);
+      --success: #059669;
+      --warning: #d97706;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: rgba(0, 0, 0, 0.1);
+      --input-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      width: 100%;
+      max-width: 540px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--text);
+      transition: transform 0.2s;
+    }
+
+    .icon-btn:hover { transform: scale(1.08); }
+
+    /* Gamification Section */
+    .level-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .level-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .xp-container {
+      background: rgba(255, 255, 255, 0.08);
+      height: 8px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .xp-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--warning), var(--accent));
+      transition: width 0.3s ease;
+    }
+
+    /* Manual Pomodoro Module */
+    .pomo-card {
+      background: rgba(56, 189, 248, 0.05);
+      border: 1px dashed var(--accent);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pomo-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pomo-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pomo-input {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      width: 70px;
+      outline: none;
+      text-align: center;
+    }
+
+    .pomo-input:focus {
+      border-color: var(--accent);
+    }
+
+    .pomo-time {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent);
+    }
+
+    .pomo-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: opacity 0.2s;
+    }
+
+    .pomo-btn:hover { opacity: 0.9; }
+
+    /* Progress Section */
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-container {
+      background: rgba(255, 255, 255, 0.05);
+      height: 10px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      transition: width 0.4s ease;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .add-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* List */
+    ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .task-content { display: flex; align-items: center; gap: 12px; flex: 1; }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    span.task-text { font-size: 0.92rem; cursor: pointer; }
+    li.completed { opacity: 0.4; }
+    li.completed span.task-text { text-decoration: line-through; }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px 8px;
+      opacity: 0.6;
+    }
+
+    .footer-tools {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tool-link {
+      color: var(--muted);
+      font-size: 0.75rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>Pro Productivity Quest</h1>
+        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 2px;">🔥 <span id="streakCount">1</span> Day Streak</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      </div>
+    </header>
+
+    <!-- Gamification Card -->
+    <div class="level-card">
+      <div class="level-header">
+        <span>⭐ Level <span id="levelNum">1</span></span>
+        <span style="color: var(--muted);" id="xpText">0 / 50 XP</span>
+      </div>
+      <div class="xp-container">
+        <div class="xp-bar" id="xpBar"></div>
+      </div>
+    </div>
+
+    <!-- Manual Timer Module -->
+    <div class="pomo-card">
+      <div class="pomo-info">
+        <div style="font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase;">Set Custom Minutes</div>
+        <div class="pomo-input-wrapper">
+          <input type="number" id="pomoMinutes" class="pomo-input" value="25" min="1" max="300" onchange="updateManualTime()">
+          <span style="font-size: 0.8rem; color: var(--muted); font-weight: 600;">Mins</span>
+        </div>
+      </div>
+      <div style="text-align: right;">
+        <div class="pomo-time" id="timerDisplay">25:00</div>
+        <button class="pomo-btn" id="timerBtn" onclick="toggleTimer()" style="margin-top: 4px;">Start Focus</button>
+      </div>
+    </div>
+
+    <!-- Task Progress -->
+    <div class="progress-info">
+      <span id="progressText">0 completed</span>
+      <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('active', this)">Active</button>
+      <button class="filter-btn" onclick="setFilter('completed', this)">Completed</button>
+    </div>
+
+    <!-- Add Task -->
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="Add study goal..." onkeypress="if(event.key==='Enter') addTask()">
+      <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <div class="footer-tools">
+      <button class="tool-link" onclick="exportData()">💾 Export Backup</button>
+      <button class="tool-link" onclick="importData()">📂 Import Backup</button>
+    </div>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('studentTasks')) || [
+      { text: "Review lecture notes for 20 minutes.", completed: false },
+      { text: "Complete one study assignment.", completed: false },
+      { text: "Read 10 pages of educational book.", completed: false }
+    ];
+    let xp = parseInt(localStorage.getItem('studentXP')) || 0;
+    let currentFilter = 'all';
+
+    // Timer Variables
+    let timerState = null;
+    let selectedMinutes = 25;
+    let timeLeft = 25 * 60;
+
+    // Audio Engine
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(freq = 587, duration = 0.15) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function updateManualTime() {
+      const inputVal = parseInt(document.getElementById('pomoMinutes').value);
+      if (isNaN(inputVal) || inputVal < 1) {
+        document.getElementById('pomoMinutes').value = 1;
+        selectedMinutes = 1;
+      } else {
+        selectedMinutes = inputVal;
+      }
+
+      if (timerState) {
+        clearInterval(timerState);
+        timerState = null;
+        document.getElementById('timerBtn').textContent = 'Start Focus';
+      }
+      
+      timeLeft = selectedMinutes * 60;
+      updateTimerDisplay();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if (timerState) {
+        clearInterval(timerState);
+        timerState = null;
+        btn.textContent = 'Start Focus';
+      } else {
+        btn.textContent = 'Pause';
+        timerState = setInterval(() => {
+          timeLeft--;
+          updateTimerDisplay();
+          if (timeLeft <= 0) {
+            clearInterval(timerState);
+            timerState = null;
+            btn.textContent = 'Start Focus';
+            
+            // Dynamic XP reward matches user-input minutes
+            const earnedXP = selectedMinutes; 
+            xp += earnedXP;
+            
+            timeLeft = selectedMinutes * 60;
+            updateTimerDisplay();
+            
+            playSound(880, 0.4);
+            confetti({ particleCount: 100 });
+            alert(`🎉 Focus Session Complete! You earned +${earnedXP} XP!`);
+            saveAndRender();
+          }
+        }, 1000);
+      }
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+      const s = (timeLeft % 60).toString().padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.getAttribute('data-theme') !== 'light';
+      document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function saveAndRender() {
+      localStorage.setItem('studentTasks', JSON.stringify(tasks));
+      localStorage.setItem('studentXP', xp.toString());
+      render();
+    }
+
+    function render() {
+      const taskList = document.getElementById('taskList');
+      taskList.innerHTML = '';
+      let completedCount = 0;
+
+      tasks.forEach((task, index) => {
+        if (task.completed) completedCount++;
+        if (currentFilter === 'active' && task.completed) return;
+        if (currentFilter === 'completed' && !task.completed) return;
+
+        const li = document.createElement('li');
+        if (task.completed) li.classList.add('completed');
+        li.innerHTML = `
+          <div class="task-content">
+            <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${index})">
+            <span class="task-text" onclick="toggleTask(${index})">${task.text}</span>
+          </div>
+          <button class="delete-btn" onclick="deleteTask(${index})">✕</button>
+        `;
+        taskList.appendChild(li);
+      });
+
+      const total = tasks.length;
+      const percentage = total === 0 ? 0 : Math.round((completedCount / total) * 100);
+      document.getElementById('progressText').textContent = `${completedCount} of ${total} completed`;
+      document.getElementById('progressPercent').textContent = `${percentage}%`;
+      document.getElementById('progressBar').style.width = `${percentage}%`;
+
+      const level = Math.floor(xp / 50) + 1;
+      const currentLevelXP = xp % 50;
+      document.getElementById('levelNum').textContent = level;
+      document.getElementById('xpText').textContent = `${currentLevelXP} / 50 XP`;
+      document.getElementById('xpBar').style.width = `${(currentLevelXP / 50) * 100}%`;
+    }
+
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      if (tasks[index].completed) {
+        xp += 10;
+        playSound(600, 0.15);
+      } else {
+        xp = Math.max(0, xp - 10);
+      }
+      saveAndRender();
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      if (input.value.trim() !== '') {
+        tasks.push({ text: input.value.trim(), completed: false });
+        input.value = '';
+        saveAndRender();
+      }
+    }
+
+    function deleteTask(index) {
+      if (tasks[index].completed) xp = Math.max(0, xp - 10);
+      tasks.splice(index, 1);
+      saveAndRender();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function exportData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ tasks, xp }));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = "student_backup.json";
+      a.click();
+    }
+
+    function importData() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/json';
+      input.onchange = e => {
+        const reader = new FileReader();
+        reader.readAsText(e.target.files[0], 'UTF-8');
+        reader.onload = ev => {
+          const content = JSON.parse(ev.target.result);
+          if (content.tasks) tasks = content.tasks;
+          if (content.xp) xp = content.xp;
+          saveAndRender();
+        }
+      }
+      input.click();
+    }
+
+    render();
+  </script>
+</body>
+</html>
